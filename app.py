@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import subprocess
+import ipaddress
 from flask import Flask, request, send_file
 
 app = Flask(__name__)
@@ -13,9 +14,14 @@ def get_user():
     return str(rows)
 
 @app.route("/ping")
+@app.route("/ping")
 def ping():
     host = request.args.get("host", "")
-    return subprocess.check_output("ping -c 1 " + host, shell=True)
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return "invalid host", 400
+    return subprocess.check_output(["ping", "-c", "1", host])
 
 @app.route("/file")
 def read_file():
